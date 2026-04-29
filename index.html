@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sarah's Italiano Phrases</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Lato', sans-serif; background: #F2EDE4; color: #2C2C2C; min-height: 100vh; }
+.page-header { text-align: center; padding: 2.5rem 1rem 0.5rem; }
+.page-title { font-family: 'Playfair Display', serif; font-size: clamp(28px, 5vw, 48px); font-weight: 700; color: #2D4A2D; line-height: 1.15; margin-bottom: 0.5rem; }
+.page-title em { font-style: italic; color: #B5843A; font-weight: 400; }
+.page-sub { font-size: 14px; color: #888; font-weight: 300; margin-bottom: 1.75rem; }
+.progress-wrap { text-align: center; margin-bottom: 1.25rem; }
+.progress-text { font-size: 13px; color: #888; margin-bottom: 6px; }
+.progress-track { width: 300px; height: 4px; background: #DDD8CE; border-radius: 4px; margin: 0 auto; overflow: hidden; }
+.progress-fill { height: 4px; background: #2D6A4F; border-radius: 4px; transition: width 0.4s ease; width: 0%; }
+.tabs { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 2rem; padding: 0 1rem; }
+.tab { font-family: 'Lato', sans-serif; font-size: 13px; font-weight: 400; padding: 8px 20px; border-radius: 24px; border: 1.5px solid #C4BFB5; background: transparent; color: #555; cursor: pointer; transition: all 0.15s; }
+.tab:hover { border-color: #2D6A4F; color: #2D6A4F; }
+.tab.active { background: #2D4A2D; color: #fff; border-color: #2D4A2D; }
+.content { max-width: 900px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+.section { margin-bottom: 2.5rem; }
+.section-heading { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 400; font-style: italic; color: #2D4A2D; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 8px; }
+.phrase-table { width: 100%; border-collapse: collapse; background: #FAF8F3; border-radius: 8px; overflow: hidden; }
+.phrase-table thead tr { background: #2D4A2D; color: #fff; }
+.phrase-table th { padding: 11px 16px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-align: left; }
+.phrase-table th:first-child { width: 36px; text-align: center; }
+.phrase-row { cursor: pointer; border-bottom: 1px solid #EDE8DF; transition: background 0.12s; }
+.phrase-row:last-child { border-bottom: none; }
+.phrase-row:hover td { background: #F0EBE0; }
+.phrase-row.learned td { background: #EAF3EE; }
+.phrase-table td { padding: 13px 16px; font-size: 14px; color: #333; vertical-align: middle; }
+.phrase-table td:first-child { text-align: center; width: 36px; padding: 0 8px; }
+.check-circle { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #BDB8AE; font-size: 11px; color: transparent; transition: all 0.15s; }
+.learned .check-circle { background: #2D6A4F; border-color: #2D6A4F; color: #fff; }
+.it-col { font-style: italic; color: #444; }
+.learned .it-col { color: #2D6A4F; }
+.pr-col { font-size: 13px; color: #888; }
+.star { color: #B5843A; font-size: 11px; margin-left: 4px; }
+.note { margin-top: 0.6rem; padding: 10px 14px; background: #FDF3E3; border-left: 3px solid #B5843A; font-size: 12.5px; color: #6B4E17; line-height: 1.6; border-radius: 0 6px 6px 0; }
+.footer { text-align: center; padding: 2rem 1rem; font-size: 12px; color: #AAA; border-top: 1px solid #DDD8CE; margin-top: 1rem; }
+.reset-btn { font-family: 'Lato', sans-serif; font-size: 12px; color: #AAA; background: none; border: none; cursor: pointer; text-decoration: underline; display: block; margin: 8px auto 0; }
+</style>
+</head>
+<body>
+<div class="page-header">
+  <h1 class="page-title">Sarah's <em>Italiano</em> Phrases</h1>
+  <p class="page-sub">Tap a row to mark it as learned &middot; Build your confidence ogni giorno</p>
+  <div class="progress-wrap">
+    <div class="progress-text" id="prog-text">0 of 63 phrases learned</div>
+    <div class="progress-track"><div class="progress-fill" id="prog-bar"></div></div>
+    <button class="reset-btn" onclick="resetAll()">Reset progress</button>
+  </div>
+</div>
+<div class="tabs">
+  <button class="tab active" onclick="setFilter(this,'all')">All phrases</button>
+  <button class="tab" onclick="setFilter(this,'intro')">Introductions</button>
+  <button class="tab" onclick="setFilter(this,'food')">Food &amp; drink</button>
+  <button class="tab" onclick="setFilter(this,'solo')">Solo / hotel</button>
+  <button class="tab" onclick="setFilter(this,'humour')">Humour</button>
+  <button class="tab" onclick="setFilter(this,'fish')">Fish &amp; seafood</button>
+</div>
+<div class="content" id="content"></div>
+<div class="footer">Buona fortuna, Sarah! 🇮🇹 Piano piano.</div>
+<script>
+const sections = [
+  { id:'intro', icon:'🍋', title:'Introductions',
+    note:"Your opening script: \"Mi chiamo Sarah. Sono inglese. Vivo a Sheffield, in Inghilterra. Sto imparando l'italiano — piano piano!\" Say it with a smile and they'll love you.",
+    phrases:[
+      {en:'My name is Sarah',it:'Mi chiamo Sarah',pr:'mee kee-AH-moh Sarah',star:true},
+      {en:'I am English',it:'Sono inglese',pr:'SOH-noh in-GLAY-zeh',star:true},
+      {en:'I live in Sheffield, in England',it:'Vivo a Sheffield, in Inghilterra',pr:'VEE-voh ah Sheffield in in-ghil-TER-rah'},
+      {en:'I am starting to learn Italian',it:"Sto imparando l'italiano",pr:'stoh im-pah-RAN-doh lee-tal-YAH-noh',star:true},
+      {en:'I have two sons',it:'Ho due figli',pr:'oh DOO-eh FEEL-yee'},
+      {en:'They are called Elliot and Oscar',it:'Si chiamano Elliot e Oscar',pr:'see kee-AH-mah-noh Elliot eh Oscar'},
+      {en:'They are seven and five years old',it:'Hanno sette e cinque anni',pr:'AN-noh SET-teh eh CHEEN-kweh AN-nee'},
+      {en:'Slowly slowly (taking it step by step)',it:'Piano piano',pr:'pee-AH-noh pee-AH-noh',star:true},
+    ]},
+  { id:'food', icon:'🍷', title:'Food & drink',
+    note:'Top combo: taste something, go wide-eyed, say "È buonissimo!" then look at the cook and ask "Chi ha fatto questo?" — they will be delighted every time.',
+    phrases:[
+      {en:"It's delicious!",it:'È buonissimo!',pr:'eh bwoh-NEES-see-moh',star:true},
+      {en:"It's beautiful / lovely",it:'È bellissimo!',pr:'eh bel-LEES-see-moh'},
+      {en:'What is this?',it:"Cos'è questo?",pr:'koh-ZEH KWES-toh'},
+      {en:'I like it a lot',it:'Mi piace molto',pr:'mee pee-AH-cheh MOL-toh'},
+      {en:"I don't eat meat",it:'Non mangio carne',pr:'non MAN-joh KAR-neh'},
+      {en:'Can I have some more?',it:'Posso averne ancora?',pr:'POS-soh ah-VER-neh an-KOH-rah'},
+      {en:'Cheers! (informal)',it:'Cin cin!',pr:'chin chin',star:true},
+      {en:"Thank you, it's really good",it:'Grazie, è davvero buono',pr:'GRAT-syeh eh dah-VEH-roh BWOH-noh'},
+      {en:"I'm full",it:'Sono piena',pr:'SOH-noh pee-EH-nah'},
+      {en:'Who made this?',it:'Chi ha fatto questo?',pr:'kee ah FAT-toh KWES-toh',star:true},
+    ]},
+  { id:'solo', icon:'🗺️', title:'Solo / hotel',
+    note:'"Vorrei" is your most versatile word — just add anything after it. "Dov\'è" is the same — learn it once and swap in whatever you need.',
+    phrases:[
+      {en:'Where is...?',it:"Dov'è...?",pr:'doh-VEH',star:true},
+      {en:'Where is the bathroom?',it:"Dov'è il bagno?",pr:'doh-VEH il BAN-yoh',star:true},
+      {en:'Where is the train station?',it:"Dov'è la stazione?",pr:'doh-VEH lah stat-SYOH-neh'},
+      {en:'How much does it cost?',it:'Quanto costa?',pr:'KWAN-toh KOS-tah'},
+      {en:'A table for one, please',it:'Un tavolo per uno, per favore',pr:'oon TAH-voh-loh per OO-noh per fah-VOH-reh'},
+      {en:'Can I have the bill please?',it:'Il conto, per favore',pr:'il KON-toh per fah-VOH-reh',star:true},
+      {en:'Do you speak English?',it:'Parla inglese?',pr:'PAR-lah in-GLAY-zeh'},
+      {en:"I don't understand",it:'Non capisco',pr:'non kah-PEES-koh',star:true},
+      {en:'Can you speak more slowly?',it:'Può parlare più lentamente?',pr:'pwoh par-LAH-reh pyoo len-tah-MEN-teh'},
+      {en:'Can you repeat that?',it:'Può ripetere?',pr:'pwoh ree-PEH-teh-reh'},
+      {en:'I would like...',it:'Vorrei...',pr:'vor-RAY',star:true},
+      {en:'A coffee please',it:'Un caffè, per favore',pr:'oon kaf-FEH per fah-VOH-reh'},
+      {en:'I have a reservation',it:'Ho una prenotazione',pr:'oh oo-nah preh-no-tat-SYOH-neh'},
+      {en:"My room isn't working",it:'La mia camera non funziona',pr:'lah MEE-ah KAH-meh-rah non foon-TSYOH-nah'},
+      {en:'Help!',it:'Aiuto!',pr:'ah-YOO-toh'},
+      {en:'I need a doctor',it:'Ho bisogno di un medico',pr:'oh bee-ZON-yoh dee oon MEH-dee-koh'},
+    ]},
+  { id:'humour', icon:'😄', title:'Humour & banter',
+    note:'Nuclear option: if someone teases you and you have no idea what they said — pause, look them dead in the eye, and say "Sei terribile" with a straight face. Works every time.',
+    phrases:[
+      {en:"I understood nothing, but I agree!",it:"Non ho capito niente, ma sono d'accordo!",pr:'non oh kah-PEE-toh nee-EN-teh mah SOH-noh dak-KOR-doh',star:true},
+      {en:'My Italian is terrible, sorry!',it:'Il mio italiano è terribile, scusa!',pr:'il MEE-oh ee-tal-YAH-noh eh ter-REE-bee-leh SKOO-zah'},
+      {en:"I'm trying my best!",it:'Sto facendo del mio meglio!',pr:'stoh fah-CHEN-doh del MEE-oh MEL-yoh'},
+      {en:'I understood that!',it:'Ho capito quello!',pr:'oh kah-PEE-toh KWEL-loh'},
+      {en:'Very funny! (sarcastic)',it:'Che spiritoso!',pr:'keh spee-ree-TOH-zoh',star:true},
+      {en:"I'm telling my partner what you said!",it:'Lo dico al mio ragazzo!',pr:'loh DEE-koh al MEE-oh rah-GAT-soh'},
+      {en:"You're terrible!",it:'Sei terribile!',pr:'say ter-REE-bee-leh',star:true},
+      {en:'In England we just eat fish and chips',it:'In Inghilterra mangiamo solo fish and chips',pr:'in in-ghil-TER-rah man-JAH-moh SOH-loh fish and chips'},
+      {en:'The weather in England is always terrible',it:'Il tempo in Inghilterra è sempre terribile',pr:'il TEM-poh in in-ghil-TER-rah eh SEM-preh ter-REE-bee-leh'},
+      {en:'I need tea to survive',it:'Ho bisogno di tè per sopravvivere',pr:'oh bee-ZON-yoh dee teh per soh-prahv-VEE-veh-reh'},
+      {en:'I came to Italy to finally eat well',it:'Sono venuta in Italia per mangiare finalmente bene',pr:'SOH-noh veh-NOO-tah in ee-TAL-yah per man-JAH-reh fee-nal-MEN-teh BEH-neh',star:true},
+    ]},
+  { id:'fish', icon:'🐟', title:'Fish & seafood',
+    note:"Branzino and orata are the two you'll see everywhere in that region — know those first. Vongole is worth knowing because spaghetti alle vongole is one of Italy's most beloved pasta dishes.",
+    phrases:[
+      {en:'Fish (general)',it:'Il pesce',pr:'il PEH-sheh'},
+      {en:'Salmon',it:'Il salmone',pr:'il sal-MOH-neh'},
+      {en:'Tuna',it:'Il tonno',pr:'il TON-noh'},
+      {en:'Cod',it:'Il merluzzo',pr:'il mer-LOOT-tsoh'},
+      {en:'Sea bass',it:'Il branzino',pr:'il bran-DZEE-noh',star:true},
+      {en:'Sea bream',it:"L'orata",pr:'loh-RAH-tah',star:true},
+      {en:'Sardines',it:'Le sardine',pr:'leh sar-DEE-neh'},
+      {en:'Anchovies',it:'Le acciughe',pr:'leh ah-CHOO-geh'},
+      {en:'Swordfish',it:'Il pesce spada',pr:'il PEH-sheh SPAH-dah'},
+      {en:'Trout',it:'La trota',pr:'lah TROH-tah'},
+      {en:'Sole',it:'La sogliola',pr:'lah sol-YOH-lah'},
+      {en:'Octopus',it:'Il polpo',pr:'il POL-poh'},
+      {en:'Squid',it:'Il calamaro',pr:'il kah-lah-MAH-roh'},
+      {en:'Prawns / shrimp',it:'I gamberi',pr:'ee GAM-beh-ree'},
+      {en:'Clams',it:'Le vongole',pr:'leh VON-goh-leh',star:true},
+      {en:'Mussels',it:'Le cozze',pr:'leh KOT-tseh'},
+    ]}
+];
+let learned=JSON.parse(localStorage.getItem('sarah_italian')||'{}');
+let filter='all';
+const total=sections.reduce((s,sec)=>s+sec.phrases.length,0);
+function save(){localStorage.setItem('sarah_italian',JSON.stringify(learned));}
+function toggle(key){learned[key]=!learned[key];save();render();}
+function resetAll(){if(confirm('Reset all your progress?')){learned={};save();render();}}
+function setFilter(btn,cat){filter=cat;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');render();}
+function render(){
+  const lc=Object.values(learned).filter(Boolean).length;
+  const pct=Math.round(lc/total*100);
+  document.getElementById('prog-text').textContent=lc+' of '+total+' phrases learned';
+  document.getElementById('prog-bar').style.width=pct+'%';
+  let html='';
+  sections.forEach(sec=>{
+    if(filter!=='all'&&filter!==sec.id)return;
+    html+=`<div class="section"><div class="section-heading"><span>${sec.icon}</span> ${sec.title}</div><table class="phrase-table"><thead><tr><th>&#10003;</th><th>English</th><th>Italian</th><th>Pronunciation</th></tr></thead><tbody>`;
+    sec.phrases.forEach((p,i)=>{
+      const key=sec.id+'_'+i;
+      const ok=!!learned[key];
+      const star=p.star?'<span class="star">&#9733;</span>':'';
+      html+=`<tr class="phrase-row${ok?' learned':''}" onclick="toggle('${key}')"><td><span class="check-circle">${ok?'&#10003;':''}</span></td><td><strong>${p.en}</strong>${star}</td><td class="it-col">${p.it}</td><td class="pr-col">${p.pr}</td></tr>`;
+    });
+    html+=`</tbody></table>`;
+    if(sec.note)html+=`<div class="note">${sec.note}</div>`;
+    html+=`</div>`;
+  });
+  document.getElementById('content').innerHTML=html;
+}
+render();
+</script>
+</body>
+</html>
